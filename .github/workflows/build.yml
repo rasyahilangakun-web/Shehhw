@@ -16,7 +16,6 @@ jobs:
           c=$(git rev-list -n 1 --before="2023-06-01" HEAD)
           echo "Dobby commit: $c"
           git checkout "$c"
-          ls source/core/arch || true
       - name: Patch Dobby asm untuk Android
         run: |
           files=$(grep -rlE "@PAGE" third_party/Dobby/source third_party/Dobby/include || true)
@@ -24,11 +23,18 @@ jobs:
             sed -i -E '/@PAGEOFF/ s/,[[:space:]]*([^,]+)@PAGEOFF/, :lo12:\1/; s/@PAGE\b//' "$f"
           done
       - name: Build arm64-v8a
+        shell: bash
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24
-          cmake --build build
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 2>&1 | tee configure.log
+          cmake --build build -- -k 0 2>&1 | tee build.log
+      - name: RINGKASAN ERROR
+        if: failure()
+        shell: bash
+        run: |
+          echo "##### ERROR #####"
+          grep -hE "error:|CMake Error|undefined reference|fatal error" configure.log build.log | head -30 || true
       - uses: actions/upload-artifact@v4
         with:
           name: libroblox_mod_menu
