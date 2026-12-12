@@ -19,6 +19,6 @@ target_include_directories(imgui PUBLIC ${IMGUI_DIR} ${IMGUI_DIR}/backends)
 target_compile_definitions(imgui PUBLIC IMGUI_IMPL_OPENGL_ES3 IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
 
 add_library(roblox_mod_menu SHARED
-  src/Memory.cpp src/Snapshot.cpp src/Esp.cpp src/Overlay.cpp src/Main.cpp)
-target_include_directories(roblox_mod_menu PRIVATE src)
+  Memory.cpp Snapshot.cpp Esp.cpp Overlay.cpp Main.cpp)
+target_include_directories(roblox_mod_menu PRIVATE .)
 target_link_libraries(roblox_mod_menu PRIVATE imgui dobby EGL GLESv3 log dl android)
