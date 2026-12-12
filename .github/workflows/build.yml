@@ -14,9 +14,14 @@ jobs:
           git clone --depth 1 https://github.com/jmpews/Dobby third_party/Dobby
       - name: Patch Dobby asm untuk Android
         run: |
-          f=third_party/Dobby/source/TrampolineBridge/ClosureTrampolineBridge/arm64/closure_bridge_arm64.asm
-          sed -i -E 's/adrp +(x[0-9]+), *([A-Za-z_0-9]+)@PAGE/adrp \1, \2/; s/add +(x[0-9]+), *(x[0-9]+), *([A-Za-z_0-9]+)@PAGEOFF/add \1, \2, :lo12:\3/' "$f"
-          grep -n "common_closure_bridge_handler" "$f"
+          echo "=== sebelum patch ==="
+          grep -rn "@PAGE" third_party/Dobby/source third_party/Dobby/include || true
+          files=$(grep -rlE "@PAGE" third_party/Dobby/source third_party/Dobby/include || true)
+          for f in $files; do
+            sed -i -E 's/([A-Za-z_0-9]+)@PAGEOFF/:lo12:\1/g; s/([A-Za-z_0-9]+)@PAGE/\1/g' "$f"
+          done
+          echo "=== sesudah patch ==="
+          grep -rn "lo12" third_party/Dobby/source third_party/Dobby/include || true
       - name: Build arm64-v8a
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
