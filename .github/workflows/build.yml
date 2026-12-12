@@ -12,6 +12,11 @@ jobs:
           mkdir -p third_party
           git clone --depth 1 --branch v1.90.9 https://github.com/ocornut/imgui third_party/imgui
           git clone --depth 1 https://github.com/jmpews/Dobby third_party/Dobby
+      - name: Patch Dobby asm untuk Android
+        run: |
+          f=third_party/Dobby/source/TrampolineBridge/ClosureTrampolineBridge/arm64/closure_bridge_arm64.asm
+          sed -i -E 's/adrp +(x[0-9]+), *([A-Za-z_0-9]+)@PAGE/adrp \1, \2/; s/add +(x[0-9]+), *(x[0-9]+), *([A-Za-z_0-9]+)@PAGEOFF/add \1, \2, :lo12:\3/' "$f"
+          grep -n "common_closure_bridge_handler" "$f"
       - name: Build arm64-v8a
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
